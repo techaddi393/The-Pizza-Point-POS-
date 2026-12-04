@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Pizza Point - Darya Khan | POS & Loyalty System</title>
+    <style>
+        :root {
+            --primary: #d32f2f;
+            --secondary: #fbc02d;
+            --dark: #212121;
+            --light: #f5f5f5;
+            --success: #388e3c;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--light); margin: 0; padding: 15px; color: var(--dark); }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), #b71c1c);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+            border-bottom: 4px solid var(--secondary);
+        }
+        .header h1 { margin: 0; font-size: 26px; letter-spacing: 1px; }
+        .header p { margin: 5px 0 0; font-size: 14px; color: var(--secondary); }
+
+        /* Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        @media (max-width: 768px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        h2, h3 { color: var(--primary); margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 8px; }
+
+        /* Form & Inputs */
+        .search-box { display: flex; gap: 10px; margin-bottom: 15px; }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+        .btn-success { background-color: var(--success); width: 100%; padding: 14px; font-size: 16px; margin-top: 10px; }
+        .btn-whatsapp { background-color: #25D366; width: 100%; margin-top: 8px; }
+
+        /* Menu Categories & Items */
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .tab-btn {
+            background: #eee;
+            color: var(--dark);
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 20px;
+        }
+        .tab-btn.active { background: var(--primary); color: white; }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 10px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        .menu-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #fafafa;
+        }
+        .menu-item:hover {
+            border-color: var(--primary);
+            background: #fff5f5;
+            transform: translateY(-2px);
+        }
+        .item-name { font-weight: bold; font-size: 14px; display: block; margin-bottom: 5px; }
+        .item-price { color: var(--success); font-weight: bold; font-size: 14px; }
+
+        /* Cart & Customer Info */
+        .customer-badge {
+            background: #fff8e1;
+            border: 1px solid var(--secondary);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .cart-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 15px 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ddd;
+            font-size: 14px;
+        }
+        .remove-btn {
+            background: #ff5252;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .summary-box {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .total-row { font-size: 18px; font-weight: bold; color: var(--primary); border-top: 1px solid #ccc; padding-top: 6px; }
+
+        /* History Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
+        th, td { padding: 8px; text-align: center; border-bottom: 1px solid #ddd; }
+        th { background-color: #f1f1f1; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🍕 The Pizza Point - Darya Khan</h1>
+    <p>Near Mezail Chowk Darya Khan | 0327-7206565 | 0313-7206565</p>
+</div>
+
+<div class="main-grid">
+    <!-- Left Side: Menu Selection -->
+    <div class="card">
+        <h2>مینو سے آئٹمز منتخب کریں</h2>
+        <div class="category-tabs" id="categoryTabs"></div>
+        <div class="menu-grid" id="menuGrid"></div>
+    </div>
+
+    <!-- Right Side: Customer & Billing -->
+    <div class="card">
+        <h2>کسٹمر اور لائلٹی کارڈ</h2>
+        <div class="search-box">
+            <input type="text" id="phoneInput" placeholder="کسٹمر کا فون نمبر (مثلاً 03001234567)">
+            <button onclick="findOrCreateCustomer()">تلاش</button>
+        </div>
+
+        <div id="customerInfo" class="customer-badge">
+            <div style="display:flex; justify-content:space-between;">
+                <span><strong>کسٹمر:</strong> <span id="cName"></span></span>
+                <span><strong>موجودہ پوائنٹس:</strong> <span id="cPoints" style="color:var(--primary); font-weight:bold;">0</span></span>
+            </div>
+            <div style="margin-top:8px; font-size:13px;">
+                <label><input type="checkbox" id="redeemCheckbox" onchange="updateCartUI()" style="width:auto;"> پوائنٹس استعمال کریں (1 پوائنٹ = 1 روپیہ ڈسکاؤنٹ)</label>
+            </div>
+        </div>
+
+        <h3>موجودہ آرڈر (Cart)</h3>
+        <ul class="cart-list" id="cartList">
+            <li style="text-align:center; color:#888; padding:15px;">ابھی کوئی آئٹم منتخب نہیں کیا گیا</li>
+        </ul>
+
+        <div class="summary-box">
+            <div class="summary-row"><span>کل بل:</span> <span id="subTotal">Rs. 0</span></div>
+            <div class="summary-row" style="color:var(--success);"><span>پوائنٹس ڈسکاؤنٹ:</span> <span id="discountAmount">- Rs. 0</span></div>
+            <div class="summary-row total-row"><span>واجب الادا رقم:</span> <span id="finalTotal">Rs. 0</span></div>
+            <div class="summary-row" style="font-size:13px; color:#555; margin-top:5px;">
+                <span>اس آرڈر پر ملنے والے نئے پوائنٹس (5%):</span> <strong id="earnedPoints">0</strong>
+            </div>
+        </div>
+
+        <button class="btn-success" onclick="completeOrder()">✅ آرڈر مکمل کریں اور پوائنٹس جمع کریں</button>
+        <button class="btn-whatsapp" id="waBtn" style="display:none;" onclick="sendWhatsApp()">📲 واٹس ایپ پر رسید بھیجیں</button>
+
+        <div id="historySection" style="display:none; margin-top:20px;">
+            <h3>کسٹمر کے گزشتہ آرڈرز</h3>
+            <table>
+                <thead>
+                    <tr><th>تاریخ</th><th>تفصیل</th><th>بل</th><th>پوائنٹس</th></tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Complete Menu Data from Your Images
+    const menuData = {
+        "Special Pizza": [
+            { name: "Special Flavour (Small)", price: 650 },
+            { name: "Special Flavour (Medium)", price: 1280 },
+            { name: "Special Flavour (Large)", price: 1630 },
+            { name: "Special Flavour (XL)", price: 2300 }
+        ],
+        "Regular Pizza": [
+            { name: "Regular Pizza (Small)", price: 580 },
+            { name: "Regular Pizza (Medium)", price: 1200 },
+            { name: "Regular Pizza (Large)", price: 1450 },
+            { name: "Regular Pizza (XL)", price: 2100 }
+        ],
+        "Deals": [
+            { name: "DEAL-1 (1 S Pizza, 1 Zinger, Drink)", price: 1000 },
+            { name: "DEAL-2 (1 S Pizza, 2 Nuggets, Fries, Drink)", price: 1200 },
+            { name: "DEAL-3 (2 Large Pizza, 1.5L Drink)", price: 3000 },
+            { name: "DEAL-4 (1 S Pizza, Half Pasta, 6 Nuggets, 1L Drink)", price: 1350 },
+            { name: "DEAL-5 (2 Zinger, 6 Hot Wings, 2 Drinks)", price: 1250 },
+            { name: "DEAL-6 (1 L Pizza, 4 Zinger, Fries, 1.5L Drink)", price: 3300 },
+            { name: "Super Deal-1 (3 S Pizza, 1 Zinger, 1L Drink)", price: 2550 },
+            { name: "Super Deal-2 (2 M Pizza, 2 Zinger, 1L Drink)", price: 3250 },
+            { name: "Super Deal-3 (1 Sp M Pizza, 12 Wings, 3 Patty, Drink)", price: 3000 },
+            { name: "Super Deal-4 (1 S Pizza, 2 Zinger, Loaded Fries, Drink)", price: 1800 },
+            { name: "The Pizza Point Deal", price: 4999 },
+            { name: "Birthday Deal", price: 13400 }
+        ],
+        "Burgers": [
+            { name: "Zinger Burger", price: 350 },
+            { name: "Tower Burger", price: 530 },
+            { name: "Patty Burger", price: 300 },
+            { name: "Cheesy Burger", price: 380 },
+            { name: "Butt Burger", price: 550 },
+            { name: "Special Pizza Point Burger", price: 750 },
+            { name: "Chapli Burger", price: 290 },
+            { name: "Pizza Burger", price: 530 },
+            { name: "Zinger Boneless", price: 550 },
+            { name: "Zinger Cheesy Boneless", price: 550 }
+        ],
+        "Shawarma & Wraps": [
+            { name: "Chicken Shawarma", price: 200 },
+            { name: "Chicken Cheesy Shawarma", price: 310 },
+            { name: "Special Shawarma", price: 270 },
+            { name: "Spicy Shawarma", price: 250 },
+            { name: "Arabic Wraps", price: 500 },
+            { name: "Tortilla Wraps", price: 580 },
+            { name: "Zinger Wraps", price: 600 },
+            { name: "Crunchy Wraps", price: 620 }
+        ],
+        "Broast & Nuggets": [
+            { name: "Hot Wings (6 Pc)", price: 350 },
+            { name: "Hot Wings (12 Pc)", price: 700 },
+            { name: "Crunchy Wings (6 Pc)", price: 380 },
+            { name: "Crunchy Wings (12 Pc)", price: 750 },
+            { name: "Spicy Wings (6 Pc)", price: 360 },
+            { name: "Spicy Wings (12 Pc)", price: 720 },
+            { name: "Leg Piece", price: 430 },
+            { name: "Chest Piece", price: 450 },
+            { name: "Full Broast", price: 1450 },
+            { name: "Nuggets (6 Pc)", price: 300 },
+            { name: "Nuggets (12 Pc)", price: 600 }
+        ],
+        "Fries & Paratha": [
+            { name: "Simple Half Fries", price: 200 },
+            { name: "Simple Large Fries", price: 300 },
+            { name: "Sp. Fries Small", price: 550 },
+            { name: "Sp. Fries Large", price: 800 },
+            { name: "BBQ Fries Large", price: 750 },
+            { name: "Special Fries", price: 850 },
+            { name: "Mattqa Fries Special", price: 900 },
+            { name: "Special Pizza Point Paratha", price: 410 },
+            { name: "Spicy Paratha", price: 380 },
+            { name: "Crispy Paratha", price: 330 },
+            { name: "Kabab Paratha", price: 300 },
+            { name: "Crunchy Paratha", price: 450 }
+        ],
+        "Rolls, Platters, Pasta": [
+            { name: "Special Pizza Point Roll", price: 530 },
+            { name: "Malai Boti Roll", price: 500 },
+            { name: "Butt Spin Roll", price: 480 },
+            { name: "Special Spin Roll", price: 450 },
+            { name: "Special Platter", price: 900 },
+            { name: "Butt Platter", price: 850 },
+            { name: "Malai Boti Platter", price: 800 },
+            { name: "Special Pasta", price: 750 },
+            { name: "Macaroni Pasta", price: 680 },
+            { name: "Crunchy Pasta", price: 730 },
+            { name: "Lazania Pasta", price: 800 },
+            { name: "Sp. Pizza Point Sandwich", price: 850 },
+            { name: "Grilled Sandwich", price: 800 },
+            { name: "Crunchy Sandwich", price: 740 },
+            { name: "Butt Sandwich", price: 670 }
+        ]
+    };
+
+    let currentCategory = "Special Pizza";
+    let cart = [];
+    let currentCustomerPhone = null;
+    let lastReceiptText = "";
+
+    // Load saved customers from browser LocalStorage
+    let customersDB = JSON.parse(localStorage.getItem('pizzaPointCustomers')) || {};
+
+    function initMenu() {
+        const tabsContainer = document.getElementById("categoryTabs");
+        tabsContainer.innerHTML = "";
+        Object.keys(menuData).forEach(cat => {
+            const btn = document.createElement("button");
+            btn.className = `tab-btn ${cat === currentCategory ? 'active' : ''}`;
+            btn.innerText = cat;
+            btn.onclick = () => {
+                currentCategory = cat;
+                initMenu();
+            };
+            tabsContainer.appendChild(btn);
+        });
+
+        const grid = document.getElementById("menuGrid");
+        grid.innerHTML = "";
+        menuData[currentCategory].forEach(item => {
+            const div = document.createElement("div");
+            div.className = "menu-item";
+            div.innerHTML = `<span class="item-name">${item.name}</span><span class="item-price">Rs. ${item.price}</span>`;
+            div.onclick = () => addToCart(item);
+            grid.appendChild(div);
+        });
+    }
+
+    function addToCart(item) {
+        cart.push(item);
+        updateCartUI();
+    }
+
+    function removeFromCart(index) {
+        cart.splice(index, 1);
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        const list = document.getElementById("cartList");
+        list.innerHTML = "";
+        let subTotal = 0;
+
+        if (cart.length === 0) {
+            list.innerHTML = '<li style="text-align:center; color:#888; padding:15px;">ابھی کوئی آئٹم منتخب نہیں کیا گیا</li>';
+        } else {
+            cart.forEach((item, idx) => {
+                subTotal += item.price;
+                const li = document.createElement("li");
+                li.className = "cart-item";
+                li.innerHTML = `
+                    <span>${item.name} - <strong>Rs. ${item.price}</strong></span>
+                    <button class="remove-btn" onclick="removeFromCart(${idx})">X</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        let discount = 0;
+        const redeemChecked = document.getElementById("redeemCheckbox").checked;
+        if (redeemChecked && currentCustomerPhone && customersDB[currentCustomerPhone]) {
+            let availablePoints = customersDB[currentCustomerPhone].points;
+            discount = Math.min(subTotal, availablePoints);
+        }
+
+        let finalTotal = subTotal - discount;
+        let earnedPoints = Math.floor(finalTotal * 0.05); // 5% Loyalty Points
+
+        document.getElementById("subTotal").innerText = `Rs. ${subTotal}`;
+        document.getElementById("discountAmount").innerText = `- Rs. ${discount}`;
+        document.getElementById("finalTotal").innerText = `Rs. ${finalTotal}`;
+        document.getElementById("earnedPoints").innerText = earnedPoints;
+    }
+
+    function findOrCreateCustomer() {
+        const phone = document.getElementById("phoneInput").value.trim();
+        if (!phone) {
+            alert("براہ کرم کسٹمر کا فون نمبر درج کریں۔");
+            return;
+        }
+
+        if (!customersDB[phone]) {
+            const name = prompt("یہ نیا کسٹمر ہے! ان کا نام درج کریں:");
+            if (!name) return;
+            customersDB[phone] = { name: name, points: 0, history: [] };
+            saveDB();
+        }
+
+        currentCustomerPhone = phone;
+        const cust = customersDB[phone];
+        document.getElementById("cName").innerText = cust.name;
+        document.getElementById("cPoints").innerText = cust.points;
+        document.getElementById("customerInfo").style.display = "block";
+        document.getElementById("redeemCheckbox").checked = false;
+        
+        renderHistory(cust.history);
+        updateCartUI();
+    }
+
+    function completeOrder() {
+        if (!currentCustomerPhone) {
+            alert("پہلے کسٹمر کا فون نمبر درج کر کے تلاش کریں!");
+            return;
+        }
+        if (cart.length === 0) {
+            alert("براہ کرم آرڈر کے لیے مینو سے کچھ آئٹمز منتخب کریں!");
+            return;
+        }
+
+        const cust = customersDB[currentCustomerPhone];
+        let subTotal = cart.reduce((sum, item) => sum + item.price, 0);
+        let discount = 0;
+
+        if (document.getElementById("redeemCheckbox").checked) {
+            discount = Math.min(subTotal, cust.points);
+            cust.points -= discount;
+        }
+
+        let finalTotal = subTotal - discount;
+        let earnedPoints = Math.floor(finalTotal * 0.05);
+        cust.points += earnedPoints;
+
+        const itemNames = cart.map(i => i.name).join(", ");
+        const today = new Date().toLocaleDateString('en-GB');
+
+        cust.history.unshift({
+            date: today,
+            items: itemNames,
+            amount: finalTotal,
+            points: `+${earnedPoints}`
+        });
+
+        saveDB();
+
+        // Prepare WhatsApp Receipt
+        lastReceiptText = `*The Pizza Point - Darya Khan*%0A` +
+                          `کسٹمر: ${cust.name}%0A` +
+                          `آرڈر: ${itemNames}%0A` +
+                          `کل بل: Rs. ${finalTotal}%0A` +
+                          `نئے ملنے والے پوائنٹس: ${earnedPoints}%0A` +
+                          `آپ کے کل لائلٹی پوائنٹس: *${cust.points}*%0A` +
+                          `آپ کی آمد کا شکریہ!`;
+
+        document.getElementById("cPoints").innerText = cust.points;
+        document.getElementById("redeemCheckbox").checked = false;
+        document.getElementById("waBtn").style.display = "block";
+        
+        renderHistory(cust.history);
+        cart = [];
+        updateCartUI();
+        alert(`آرڈر مکمل ہو گیا! کسٹمر کے کل پوائنٹس اب ${cust.points} ہیں۔`);
+    }
+
+    function sendWhatsApp() {
+        if (!currentCustomerPhone || !lastReceiptText) return;
+        let formattedPhone = currentCustomerPhone.startsWith("0") ? "92" + currentCustomerPhone.substring(1) : currentCustomerPhone;
+        window.open(`https://wa.me/${formattedPhone}?text=${lastReceiptText}`, '_blank');
+    }
+
+    function renderHistory(history) {
+        const sec = document.getElementById("historySection");
+        const tbody = document.getElementById("historyBody");
+        tbody.innerHTML = "";
+        if (history.length > 0) {
+            sec.style.display = "block";
+            history.forEach(h => {
+                tbody.innerHTML += `<tr>
+                    <td>${h.date}</td>
+                    <td>${h.items}</td>
+                    <td>Rs. ${h.amount}</td>
+                    <td style="color:green; font-weight:bold;">${h.points}</td>
+                </tr>`;
+            });
+        } else {
+            sec.style.display = "none";
+        }
+    }
+
+    function saveDB() {
+        localStorage.setItem('pizzaPointCustomers', JSON.stringify(customersDB));
+    }
+
+    // Start App
+    initMenu();
+</script>
